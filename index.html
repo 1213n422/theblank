@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>the blank</title>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500&display=swap');
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Pretendard', sans-serif;
+    overflow: hidden;
+    background: #B9E5C4;
+    color: #FF4B4B;
+  }
+
+  /* 배경 영상 */
+  #background-video {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    min-width: 100%;
+    min-height: 100%;
+    object-fit: cover;
+    z-index: -1; /* 항상 뒤 */
+  }
+
+  /* 고정 비율 wrapper */
+  #wrapper {
+    width: 1440px;
+    height: 900px;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform-origin: top left;
+    transform: translate(-50%, -50%) scale(1);
+    z-index: 1;
+  }
+
+  .container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    transform: translateY(-80px);
+    position: relative;
+    z-index: 1;
+  }
+
+  h2 {
+    font-size: 40px;
+    font-weight: 500;
+    margin-bottom: 40px;
+    text-align: left;
+    color: #FF4B4B;
+    width: 1240px;
+  }
+
+  h2 span {
+    font-size: 30px;
+    opacity: 1;
+  }
+
+  .input-box {
+    display: flex;
+    align-items: center;
+    border: 3px solid #FF4B4B;
+    border-radius: 80px;
+    padding: 14px 30px;
+    width: 1240px;
+  }
+
+  input {
+    flex: 1;
+    font-size: 38px;
+    color: #FF4B4B;
+    background: transparent;
+    border: none;
+    outline: none;
+    caret-color: #FF4B4B;
+  }
+
+  input::placeholder {
+    color: rgba(255, 75, 75, 0.202);
+    text-align: center;
+  }
+
+  .refresh-btn {
+    font-size: 70px;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: #FF4B4B;
+    line-height: 1;
+    position: relative;
+    top: -2px;
+    transition: transform 0.2s ease;
+  }
+
+  .refresh-btn:hover {
+    transform: rotate(90deg);
+  }
+
+  .tip {
+    position: absolute;
+    bottom: 70px;
+    width: 100%;
+    text-align: center;
+    font-size: 25px;
+    color: #FF4B4B;
+  }
+</style>
+</head>
+
+<body>
+  <!-- 배경 영상 -->
+  <video autoplay loop muted playsinline id="background-video">
+    <source src="background_gradient.mp4" type="video/mp4">
+  </video>
+
+  <!-- wrapper: 글씨+입력창 -->
+  <div id="wrapper">
+    <div class="container">
+      <h2 id="question">
+        오늘 무슨 음악을 들었나요?
+        <span>What music did you listen to today?</span>
+      </h2>
+
+      <div class="input-box">
+        <input id="answer" type="text" maxlength="20" placeholder="Type your answer and press Enter" />
+        <button class="refresh-btn" id="refresh">↻</button>
+      </div>
+    </div>
+
+    <div class="tip">Tip. “ 진짜 ”를 찾으세요. Find the real one.</div>
+  </div>
+
+  <script>
+    // 글씨, 입력창 기능
+    document.addEventListener('DOMContentLoaded', () => {
+      const questions = [
+        { ko: "오늘 무슨 음악을 들었나요?", en: " What music did you listen to today?" },
+        { ko: "지금 기분을 한 단어로 표현한다면?", en: " Describe your mood in one word." },
+        { ko: "오늘 하루를 색으로 표현한다면?", en: " If today were a color, what would it be?" },
+        { ko: "오늘 가장 기억에 남는 순간은?", en: " What moment stood out to you today?" },
+        { ko: "오늘 아침식사를 했나요?", en: " Did you eat breakfast today?" },
+        { ko: "지금 듣고 싶은 노래는?", en: " What song do you want to hear now?" },
+        { ko: "오늘 본 하늘은 어땠나요?", en: " How was the sky today?" },
+        { ko: "오늘의 작은 목표가 있나요?", en: " Do you have a small goal for today?" },
+        { ko: "지금 떠오르는 단어는?", en: " What word comes to your mind now?" },
+        { ko: "오늘 기분 좋은 순간이 있었나요?", en: " Did you have a good moment today?" }
+      ];
+
+      let lastIndex = 0;
+      const qEl = document.getElementById("question");
+      const refreshBtn = document.getElementById("refresh");
+      const answer = document.getElementById("answer");
+
+      function changeQuestion() {
+        let newIndex;
+        do {
+          newIndex = Math.floor(Math.random() * questions.length);
+        } while (newIndex === lastIndex);
+        lastIndex = newIndex;
+
+        qEl.innerHTML = `${questions[newIndex].ko} <span>${questions[newIndex].en}</span>`;
+        answer.value = "";
+      }
+
+      refreshBtn.addEventListener("click", changeQuestion);
+
+      answer.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          const originalPlaceholder = answer.placeholder;
+          answer.value = "키보드를 다시 숨겨주세요 :)";
+          answer.style.color = "rgba(255, 75, 75, 0.7)";
+
+          setTimeout(() => {
+            answer.value = "";
+            answer.style.color = "#FF4B4B";
+            answer.placeholder = originalPlaceholder;
+          }, 3500);
+        }
+      });
+    });
+
+    // wrapper 스케일링
+    function resizeWrapper() {
+      const wrapper = document.getElementById('wrapper');
+      const scaleX = window.innerWidth / 1440;
+      const scaleY = window.innerHeight / 900;
+      const scale = Math.min(scaleX, scaleY);
+      wrapper.style.transform = `translate(-50%, -50%) scale(${scale})`;
+    }
+
+    window.addEventListener('resize', resizeWrapper);
+    resizeWrapper();
+  </script>
+</body>
+</html>
